@@ -11,6 +11,7 @@ java {
         languageVersion = JavaLanguageVersion.of(17)
     }
 }
+
 repositories {
     mavenCentral()
 }
@@ -37,12 +38,18 @@ dependencies {
     testImplementation 'io.qameta.allure:allure-rest-assured:2.27.0'
 }
 
-test {
-    useJUnitPlatform()
-    systemProperty 'selenide.headless', System.getProperty('selenide.headless', 'false')
-    systemProperty 'chromeoptions.prefs', System.getProperty('chromeoptions.prefs', 'profile.password_manager_leak_detection=false')
-}
-
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+    // Настройки для CI: headless режим и флаги для контейнера
+    systemProperty 'selenide.headless', System.getProperty('selenide.headless', 'true')
+    systemProperty 'chromeoptions.args', '--no-sandbox,--disable-dev-shm-usage'
+    systemProperty 'chromeoptions.prefs', 'profile.password_manager_leak_detection=false'
+    // Опционально: можно добавить логирование для отладки
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
 }

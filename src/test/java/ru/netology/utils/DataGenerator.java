@@ -12,37 +12,22 @@ public class DataGenerator {
     private DataGenerator() {
     }
 
-    // Форматтер для даты (как в задании: dd.MM.yyyy)
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-
-    // Массив валидных городов, чтобы не ловить баги на валидации
-    private static final String[] VALID_CITIES = {
-            "Москва", "Санкт-Петербург", "Новосибирск", "Екатеринбург", "Казань",
-            "Нижний Новгород", "Челябинск", "Самара", "Омск", "Ростов-на-Дону"
-    };
-
     public static String generateDate(int shift) {
-        // Добавляем к текущей дате shift дней и форматируем
-        LocalDate date = LocalDate.now().plusDays(shift);
-        return date.format(FORMATTER);
+        return LocalDate.now().plusDays(shift).format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
     }
 
-    public static String generateCity(Faker faker) {
-        // Генерируем случайный город из списка валидных
-        Random random = new Random();
-        int index = random.nextInt(VALID_CITIES.length);
-        return VALID_CITIES[index];
+    public static String generateCity() {
+        // ВАЖНО: замените этот массив на те города, которые точно есть в вашем SUT!
+        String[] cities = new String[]{"Майкоп", "Горно-Алтайск", "Уфа", "Улан-Удэ", "Махачкала", "Магас", "Нальчик"};
+        return cities[new Random().nextInt(cities.length)];
     }
 
     public static String generateName(Faker faker) {
-        // Генерируем имя (можно использовать русскую локаль)
-        return faker.name().fullName();
+        return faker.name().lastName() + " " + faker.name().firstName();
     }
 
     public static String generatePhone(Faker faker) {
-        // Генерируем телефон в формате +7XXXXXXXXXX
-        // faker.number().digits(10) создаст 10 случайных цифр
-        return "+7" + faker.number().digits(10);
+        return faker.phoneNumber().phoneNumber();
     }
 
     public static class Registration {
@@ -53,10 +38,7 @@ public class DataGenerator {
 
         public static UserInfo generateUser(String locale) {
             faker = new Faker(new Locale(locale));
-            String city = generateCity(faker);
-            String name = generateName(faker);
-            String phone = generatePhone(faker);
-            return new UserInfo(city, name, phone);
+            return new UserInfo(generateCity(), generateName(faker), generatePhone(faker));
         }
     }
 
