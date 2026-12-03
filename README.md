@@ -1,0 +1,1 @@
+![Java CI](https://github.com/Olga335/delivery-replan/actions/workflows/gradle.yml/badge.svg)
