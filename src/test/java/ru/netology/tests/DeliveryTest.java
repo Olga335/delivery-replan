@@ -30,51 +30,32 @@ class DeliveryTest {
         var secondMeetingDate = DataGenerator.generateDate(7);
 
         // --- ПЕРВОЕ ПЛАНИРОВАНИЕ ---
-
-        // 1. Заполнение города
         $("[data-test-id='city'] input").setValue(validUser.getCity());
-
-        // 2. Заполнение даты (очистка через клавиши)
         $("[data-test-id='date'] input").press(Keys.chord(Keys.SHIFT, Keys.HOME), Keys.BACK_SPACE);
         $("[data-test-id='date'] input").setValue(firstMeetingDate);
-
-        // 3. Имя и телефон
         $("[data-test-id='name'] input").setValue(validUser.getName());
         $("[data-test-id='phone'] input").setValue(validUser.getPhone());
-
-        // 4. Чекбокс
         $("[data-test-id='agreement']").click();
-
-        // 5. Клик по кнопке
         $(Selectors.byText("Запланировать")).click();
 
-        // 6. Проверка успеха
+        // Проверка успеха (вместо SuccessPage)
         $("[data-test-id='success-notification'] .notification__content")
                 .shouldHave(exactText("Встреча успешно запланирована на " + firstMeetingDate))
                 .shouldBe(visible);
 
         // --- ПЕРЕПЛАНИРОВАНИЕ ---
-
-        // 7. Заполнение даты заново
         $("[data-test-id='date'] input").press(Keys.chord(Keys.SHIFT, Keys.HOME), Keys.BACK_SPACE);
         $("[data-test-id='date'] input").setValue(secondMeetingDate);
-
-        // 8. Клик по кнопке
         $(Selectors.byText("Запланировать")).click();
 
-        // 9. Ожидание окна перепланирования и клик по "Перепланировать"
-        // Сначала ждем, пока само уведомление станет видимым
+        // Проверка окна перепланирования (вместо ReplanNotificationPage)
         $("[data-test-id='replan-notification']")
                 .shouldBe(visible, Duration.ofSeconds(10));
-
-        // Теперь проверяем текст (используем text, а не exactText, чтобы не споткнуться о переносы строк)
         $("[data-test-id='replan-notification'] .notification__content")
                 .shouldHave(text("У вас уже запланирована встреча на другую дату. Перепланировать?"));
-
-        // Клик по кнопке "Перепланировать"
         $("[data-test-id='replan-notification'] button").click();
 
-        // 10. Проверка финального успеха
+        // Финальная проверка успеха
         $("[data-test-id='success-notification'] .notification__content")
                 .shouldHave(exactText("Встреча успешно запланирована на " + secondMeetingDate))
                 .shouldBe(visible);

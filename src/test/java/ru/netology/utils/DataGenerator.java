@@ -18,7 +18,7 @@ public class DataGenerator {
 
     public static String generateCity() {
         // ВАЖНО: замените этот массив на те города, которые точно есть в вашем SUT!
-        String[] cities = new String[]{"Майкоп", "Горно-Алтайск", "Уфа", "Улан-Удэ", "Махачкала", "Магас", "Нальчик"};
+        String[] cities = new String[]{"Москва", "Санкт-Петербург", "Казань", "Екатеринбург", "Нижний Новгород"};
         return cities[new Random().nextInt(cities.length)];
     }
 

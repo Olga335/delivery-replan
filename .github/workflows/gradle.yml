@@ -23,17 +23,9 @@ jobs:
         run: chmod +x gradlew
 
       - name: Start SUT
-        run: |
-          java -jar artifacts/app-replan-delivery.jar &
-          # Ждем, пока сервис поднимется (максимум 30 секунд)
-          for i in {1..30}; do
-            if curl -s http://localhost:9999/ > /dev/null; then
-              echo "SUT is up!"
-              break
-            fi
-            echo "Waiting for SUT... ($i)"
-            sleep 1
-          done
+        run: java -jar artifacts/app-replan-delivery.jar &
 
       - name: Build and Test with Gradle
-        run: ./gradlew clean test -Dselenide.headless=true --info
+        run: |
+          sleep 5
+          ./gradlew clean test -Dselenide.headless=true --info
