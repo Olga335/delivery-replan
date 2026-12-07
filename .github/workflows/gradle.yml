@@ -26,6 +26,4 @@ jobs:
         run: java -jar artifacts/app-replan-delivery.jar &
 
       - name: Build and Test with Gradle
-        run: |
-          sleep 5
-          ./gradlew clean test -Dselenide.headless=true --info
+        run: ./gradlew clean test -Dselenide.headless=true --info
