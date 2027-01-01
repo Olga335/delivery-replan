@@ -21,6 +21,18 @@ import static com.codeborne.selenide.Selenide.open;
 
 class DeliveryTest {
 
+    @BeforeAll
+    static void setUpAll() {
+        SelenideLogger.addListener("allure", new AllureSelenide()
+                .screenshots(true)
+                .savePageSource(true));
+    }
+
+    @AfterAll
+    static void tearDownAll() {
+        SelenideLogger.removeListener("allure");
+    }
+
     @BeforeEach
     void setup() {
         open("http://localhost:9999");
@@ -42,26 +54,25 @@ class DeliveryTest {
         $("[data-test-id='agreement']").click();
         $(Selectors.byText("Запланировать")).click();
 
-        // Проверка успеха (вместо SuccessPage)
+        $("[data-test-id='success-notification']")
+                .shouldBe(visible, Duration.ofSeconds(15));
         $("[data-test-id='success-notification'] .notification__content")
-                .shouldHave(exactText("Встреча успешно запланирована на " + firstMeetingDate))
-                .shouldBe(visible);
+                .shouldHave(exactText("Встреча успешно запланирована на " + firstMeetingDate));
 
         // --- ПЕРЕПЛАНИРОВАНИЕ ---
         $("[data-test-id='date'] input").press(Keys.chord(Keys.SHIFT, Keys.HOME), Keys.BACK_SPACE);
         $("[data-test-id='date'] input").setValue(secondMeetingDate);
         $(Selectors.byText("Запланировать")).click();
 
-        // Проверка окна перепланирования (вместо ReplanNotificationPage)
         $("[data-test-id='replan-notification']")
                 .shouldBe(visible, Duration.ofSeconds(10));
         $("[data-test-id='replan-notification'] .notification__content")
                 .shouldHave(text("У вас уже запланирована встреча на другую дату. Перепланировать?"));
         $("[data-test-id='replan-notification'] button").click();
 
-        // Финальная проверка успеха
+        $("[data-test-id='success-notification']")
+                .shouldBe(visible, Duration.ofSeconds(15));
         $("[data-test-id='success-notification'] .notification__content")
-                .shouldHave(exactText("Встреча успешно запланирована на " + secondMeetingDate))
-                .shouldBe(visible);
+                .shouldHave(exactText("Встреча успешно запланирована на " + secondMeetingDate));
     }
 }
